@@ -11,7 +11,10 @@ dependencies:
   - pandas
   - matplotlib
   - scikit-learn
+  - scipy
   - rdkit
+  - joblib
+  - optuna
   - pip:
       - PyTDC==1.1.15
       - setuptools==80.9.0
