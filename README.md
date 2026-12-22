@@ -127,6 +127,46 @@ The confusion matrix shows that the model correctly identified 1,127 non-inhibit
 
 These results indicate that the selected model achieves a reasonably balanced performance across both classes.
 
+## Extension: Bayesian Hyperparameter Optimization with Optuna
+
+The initial study selected hyperparameters with grid and randomized search. To
+assess whether a more efficient search strategy would improve the results, the
+analysis was extended with Optuna (notebooks/cyp2c19_ml_analysis_optuna.ipynb).
+
+### Setup
+
+One study per model family (four in total), each combining a TPESampler with a
+MedianPruner. Cross-validation scores are reported fold by fold so that
+unpromising trials are stopped early. As in the original pipeline, the
+vectorizer is kept inside the scikit-learn Pipeline, so the vocabulary is
+learned within each training fold only. The optimization metric is again
+ROC-AUC on five-fold stratified cross-validation of the training set.
+
+### Cross-validation results
+
+| Representation / classifier | Grid / random search | Optuna |
+| --- | --- | --- |
+| Morgan + Logistic Regression | 0.8845 | 0.8844 |
+| Morgan + Random Forest | 0.8637 | 0.8667 |
+| n-grams + Logistic Regression | 0.8767 | 0.8734 |
+| n-grams + Random Forest | 0.8708 | 0.8748 |
+
+### Test set comparison
+
+Optuna selected C = 0.0906 for the final model, essentially the C = 0.1 found by
+the original search. Both models reach a test ROC-AUC of 0.8839, disagree on 13
+of the 2,533 test molecules, and a McNemar test finds no significant difference
+(p = 0.58).
+
+### Interpretation
+
+Bayesian optimization did not improve predictive performance, but it confirms
+that the original grid search had already reached the optimum of the search
+space, and it did so with a search 2.2 times cheaper in computation time. This
+indicates that the performance ceiling here is set by the molecular
+representation and the random split, not by hyperparameter tuning — which is
+consistent with the perspectives listed below.
+
 ## Technologies and Libraries
 
 - **Python**
@@ -134,6 +174,7 @@ These results indicate that the selected model achieves a reasonably balanced pe
 - **Matplotlib** — data visualization.
 - **RDKit** — molecular processing and Morgan fingerprint generation.
 - **scikit-learn** — feature extraction, classification, cross-validation, hyperparameter optimization and evaluation.
+- **Optuna** — Bayesian hyperparameter optimization (TPE sampler, median pruner).
 - **SciPy** — sparse matrix operations.
 - **Therapeutics Data Commons (TDC)** — dataset access.
 - **Jupyter Notebook** — analysis and experimentation.
@@ -143,8 +184,9 @@ These results indicate that the selected model achieves a reasonably balanced pe
 
 The main deliverable is the Jupyter notebook:
 
-- `cyp2c19_ml_analysis.ipynb` — complete analysis, from dataset exploration and feature engineering to model optimization, evaluation and future perspectives.
-- `environment.yml` — Conda environment specification.
+- notebooks/cyp2c19_ml_analysis.ipynb — original analysis, from dataset exploration and feature engineering to model optimization, evaluation and future perspectives.
+- notebooks/cyp2c19_ml_analysis_optuna.ipynb — extended version of the analysis adding Bayesian hyperparameter optimization with Optuna (see "Extension: Bayesian Hyperparameter Optimization" below).
+- environment.yml — Conda environment specification (includes optuna, scipy and joblib).
 
 ## Installation and Reproducibility
 
